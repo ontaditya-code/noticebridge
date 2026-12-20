@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoticeBridge — Making important information accessible to everyone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js"></script>
+<style>
+:root{--bg:#F6F6F2;--ink:#0B1B3A;--mut:#4A5878;--card:#fff;--line:#DDE1EA;--acc:#2D4BFF;--accink:#fff;--vio:#6C4BFF;--warnbg:#FFF4D6;--warn:#6B4A00;--okbg:#E7F6EE;--ok:#0E5A33;--fs:1;--lh:1.6;
+--head:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif;--body:'Atkinson Hyperlegible',system-ui,sans-serif}
+html{font-size:calc(100% * var(--fs));scroll-behavior:smooth}
+html.hc{--bg:#000;--ink:#fff;--mut:#f2f2f2;--card:#000;--line:#fff;--acc:#FFE600;--accink:#000;--vio:#FFE600;--warnbg:#000;--warn:#FFE600;--okbg:#000;--ok:#7CFF9E}
+html.dys{--body:'Lexend','Atkinson Hyperlegible',sans-serif;--head:'Lexend',sans-serif;--bg:#FBF6E6}
+html.dys.hc{--bg:#000}
+html.dys body{letter-spacing:.04em;word-spacing:.14em}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:var(--lh)}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.02em;line-height:1.1;margin:0}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+html.hc :focus-visible{outline-color:#fff}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:99}
+.skip:focus{left:8px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:800 1.15rem var(--head);color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.logo svg{width:30px;height:30px}
+nav{display:flex;gap:6px}
+nav a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:700;font-size:.95rem}
+nav a:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.btn{font:700 1rem var(--body);border:2px solid var(--ink);background:transparent;color:var(--ink);padding:11px 18px;border-radius:12px;cursor:pointer;min-height:44px}
+.btn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.hero{padding:72px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:800}
+.hero p.lead{font-size:1.2rem;color:var(--mut);max-width:34em;margin:22px 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.proof{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 20px 50px -24px rgba(11,27,58,.35)}
+.proof small{color:var(--mut);font-weight:700}
+.proof .big{font:700 1.7rem var(--head);margin:6px 0 14px}
+.proof blockquote,.ev blockquote{margin:0;padding:10px 14px;border-left:4px solid var(--vio);background:color-mix(in srgb,var(--vio) 8%,transparent);border-radius:0 10px 10px 0;font-style:italic}
+.how{padding:24px 0 56px}
+.how h2,.sec-h{font-size:clamp(1.7rem,3vw,2.3rem);margin-bottom:22px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 1rem var(--head);margin-bottom:12px}
+.steps h3{font-size:1.2rem;margin-bottom:6px}.steps p{margin:0;color:var(--mut)}
+.work{padding:24px 0 40px;scroll-margin-top:70px}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 12px 32px -22px rgba(11,27,58,.3)}
+.card h3{font-size:1.25rem;margin-bottom:14px}
+.drop{display:block;border:2px dashed var(--acc);border-radius:18px;padding:34px 18px;text-align:center;cursor:pointer;transition:background .15s}
+.drop:hover,.drop.over{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.drop strong{display:block;font:700 1.2rem var(--head)}.drop span{color:var(--mut)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#preview{margin-top:18px}
+#preview img{max-width:100%;max-height:360px;border-radius:12px;border:1px solid var(--line);display:block}
+.paper{background:#fff;color:#111;border:1px solid #ccc;border-radius:6px;padding:26px 28px;font:.95rem/1.55 Georgia,serif;white-space:pre-wrap;max-height:380px;overflow:auto;box-shadow:0 6px 18px -10px #0006}
+.paper b{display:block;text-align:center;font-size:1.15rem;letter-spacing:.04em;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px}
+progress{width:100%;height:12px;accent-color:var(--acc);margin-top:6px}
+#prog{display:none;margin-top:16px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warnbg);color:var(--warn);border:1px solid var(--warn);display:none}
+.studio label{display:flex;justify-content:space-between;font-weight:700;margin:12px 0 4px}
+.studio input[type=range]{width:100%;accent-color:var(--acc)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-weight:700}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+#results{padding:16px 0 80px;display:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.tts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.reading{font-size:1.05rem}
+.about{font-size:1.25rem;border-left:6px solid var(--acc);padding:6px 0 6px 18px;margin:0 0 6px}
+.sumlist{margin:10px 0 0;padding-left:20px}.sumlist li{margin:6px 0}
+.sections{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.sections .full{grid-column:1/-1}
+ul.facts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.fact{border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.fh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.tag{font:700 .8rem var(--body);padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--vio) 14%,transparent);color:var(--ink);border:1px solid var(--vio)}
+.fv{font:700 1.15rem var(--head)}
+.ev small{display:block;color:var(--mut);font-weight:700;margin-bottom:4px}
+.flag{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-weight:700;font-size:.92rem;border:1px solid var(--warn)}
+.okv{margin-top:8px;font-size:.88rem;font-weight:700;color:var(--ok)}
+.link{background:none;border:0;color:var(--acc);font:700 .9rem var(--body);cursor:pointer;padding:6px 0;text-decoration:underline}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.chk:first-of-type{border-top:0}
+.chk input{width:24px;height:24px;margin-top:3px;accent-color:var(--acc);flex:none}
+.chk input:checked+div .t{text-decoration:line-through;opacity:.6}
+.chk details summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:.9rem}
+.orig{white-space:pre-wrap;background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:14px;padding:16px;max-height:320px;overflow:auto;font-family:var(--body)}
+mark{background:#FFE600;color:#000;padding:1px 3px;border-radius:3px}
+.empty{color:var(--mut);margin:0}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut)}
+@media(max-width:860px){.hero .wrap,.grid2,.sections,.steps{grid-template-columns:1fr}nav a:not(.btn){display:none}.hero{padding-top:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to workspace</a>
+<header class="top"><div class="wrap">
+<a class="logo" href="#top" aria-label="NoticeBridge home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0B1B3A"/><path d="M5 21c4-9 18-9 22 0" stroke="#6C4BFF" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M9 21v-4M16 21v-6M23 21v-4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>NoticeBridge</a>
+<nav aria-label="Main"><a href="#how">How it works</a><a href="#workspace">Workspace</a><a class="btn pri" href="#workspace" style="color:var(--accink)">Open workspace</a></nav>
+</div></header>
+<main id="top">
+<section class="hero"><div class="wrap">
+<div>
+<h1>Notices, made readable.</h1>
+<p class="lead">Photograph a school notice. NoticeBridge reads it, pulls out the dates, fees and instructions, and shows the exact sentence behind every detail, so you never have to take a guess on trust.</p>
+<div class="cta"><button class="btn pri" id="heroSample">Try sample notice</button><a class="btn" href="#workspace" style="text-decoration:none">Upload a photo</a></div>
+</div>
+<aside class="proof" aria-label="Example of source evidence">
+<small>Extracted detail</small>
+<div class="big">Exam starts: 15 January 2027</div>
+<small>Source evidence</small>
+<blockquote>The annual examination will commence on 15 January 2027 and will conclude on 29 January 2027.</blockquote>
+<p style="margin:14px 0 0;color:var(--mut)">Every detail is tied to the words it came from. If something is unclear, it is flagged instead of guessed.</p>
+</aside>
+</div></section>
+
+<section class="how" id="how"><div class="wrap">
+<h2>From photo to briefing in three steps</h2>
+<ol class="steps">
+<li><h3>Upload</h3><p>Drop in a photo of a circular or exam notice. The text is read on your device with OCR.</p></li>
+<li><h3>Understand</h3><p>Dates, fees, times, places and instructions are found in the text, then summarised in plain words.</p></li>
+<li><h3>Listen or read</h3><p>Hear the briefing aloud, or change text size, spacing, contrast and font to suit you.</p></li>
+</ol>
+</div></section>
+
+<section class="work" id="workspace"><div class="wrap">
+<h2 class="sec-h">Workspace</h2>
+<div class="grid2">
+<div class="card">
+<h3>1. Add a notice</h3>
+<label class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a notice image. Press Enter to choose a file, or drag and drop.">
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" tabindex="-1">
+<strong>Drop a photo here, or choose a file</strong>
+<span>JPG, JPEG, PNG or WEBP</span>
+</label>
+<div class="row"><button class="btn pri" id="sample">Try sample notice</button><button class="btn" id="clear">Clear</button></div>
+<div id="prog" role="status" aria-live="polite"><span id="progTxt">Starting…</span><progress id="bar" max="100" value="0"></progress></div>
+<div class="msg" id="err" role="alert"></div>
+<div id="preview" aria-live="polite"></div>
+</div>
+<div class="card studio" aria-labelledby="studioH">
+<h3 id="studioH">Accessibility Studio</h3>
+<label for="fs">Text size <output id="fsO">100%</output></label>
+<input type="range" id="fs" min="90" max="160" value="100" step="5">
+<label for="lh">Line spacing <output id="lhO">1.6</output></label>
+<input type="range" id="lh" min="1.3" max="2.4" value="1.6" step="0.1">
+<div class="tog"><label for="hc" style="margin:0">High contrast</label><input type="checkbox" id="hc"></div>
+<div class="tog"><label for="dys" style="margin:0">Dyslexia-friendly font</label><input type="checkbox" id="dys"></div>
+<div class="tog"><label for="trust" style="margin:0">Trust Mode: show evidence</label><input type="checkbox" id="trust" checked></div>
+<label for="rate">Reading speed <output id="rateO">1.0×</output></label>
+<input type="range" id="rate" min="0.6" max="1.6" value="1" step="0.1">
+</div>
+</div>
+</div></section>
+
+<section id="results" aria-labelledby="resH" tabindex="-1"><div class="wrap">
+<div class="bar">
+<h2 id="resH" class="sec-h" style="margin:0">Your briefing</h2>
+<div class="tts" role="group" aria-label="Read aloud controls">
+<button class="btn pri" id="play">Read aloud</button><button class="btn" id="pause">Pause</button><button class="btn" id="resume">Resume</button><button class="btn" id="stop">Stop</button>
+</div>
+</div>
+<div class="msg" id="ocrWarn" role="status"></div>
+<div class="card reading">
+<h3>What this notice is about</h3>
+<p class="about" id="about"></p>
+<small style="color:var(--mut);font-weight:700">In short, using the notice’s own information:</small>
+<ul class="sumlist" id="sum"></ul>
+</div>
+<div class="sections reading">
+<div class="card"><h3>Important dates</h3><ul class="facts" id="dates"></ul></div>
+<div class="card"><h3>Fees, times and places</h3><ul class="facts" id="misc"></ul></div>
+<div class="card full"><h3>Important instructions</h3><ul class="facts" id="rules"></ul></div>
+<div class="card full"><h3>Action checklist</h3><div id="check"></div></div>
+<div class="card full"><h3>Original extracted text</h3><div class="orig" id="orig" tabindex="0" aria-label="Original extracted text"></div></div>
+</div>
+</div></section>
+</main>
+<footer><div class="wrap">NoticeBridge · Making important information accessible to everyone. All reading and analysis happens in your browser; nothing is uploaded.</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SAMPLE=`GREENFIELD PUBLIC SCHOOL
+Circular No. 42/2026-27
+Date: 3 December 2026
+Subject: Annual Examination Schedule for Classes IX and X
+Dear Parents and Students,
+The annual examination will commence on 15 January 2027 and will conclude on 29 January 2027. The examination will be held in the school main building from 9:00 AM to 12:00 PM.
+Students must carry their admit card and school identity card on all examination days. Students without an admit card will not be allowed to enter the examination hall.
+The examination fee of Rs. 850 must be paid at the school accounts office on or before 8 January 2027.
+The last date for submitting the examination form is 5 January.
+Practical examinations will be held in the Science Laboratory, Block B. The timetable for practicals is tentative and may change.
+Students should reach the school gate by 8:30 AM. Mobile phones are not permitted inside the examination hall.
+Please bring a transparent water bottle, blue or black pens and a geometry box.
+For queries, contact the school office between 10:00 AM and 2:00 PM.
+Principal`;
+let state={text:'',conf:null,busy:false};
+
+/* ---------- Accessibility Studio ---------- */
+const root=document.documentElement;
+$('fs').oninput=e=>{root.style.setProperty('--fs',e.target.value/100);$('fsO').textContent=e.target.value+'%'};
+$('lh').oninput=e=>{root.style.setProperty('--lh',e.target.value);$('lhO').textContent=e.target.value};
+$('hc').onchange=e=>root.classList.toggle('hc',e.target.checked);
+$('dys').onchange=e=>root.classList.toggle('dys',e.target.checked);
+$('rate').oninput=e=>$('rateO').textContent=(+e.target.value).toFixed(1)+'×';
+$('trust').onchange=e=>document.querySelectorAll('.ev').forEach(n=>n.hidden=!e.target.checked);
+
+/* ---------- Upload ---------- */
+const drop=$('drop'),file=$('file');
+const OK=['image/jpeg','image/png','image/webp'];
+function showErr(m){const e=$('err');e.textContent=m;e.style.display=m?'block':'none'}
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}});
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
+file.onchange=()=>{handleFile(file.files[0]);file.value=''};
+$('sample').onclick=$('heroSample').onclick=loadSample;
+$('clear').onclick=()=>{stopTTS();state.text='';$('preview').innerHTML='';$('results').style.display='none';$('prog').style.display='none';showErr('')};
+
+function loadSample(){
+  if(state.busy)return;showErr('');
+  const [h,...r]=SAMPLE.split('\n');
+  $('preview').innerHTML='<div class="paper" role="img" aria-label="Sample school circular"><b>'+esc(h)+'</b>'+esc(r.join('\n'))+'</div><p style="color:var(--mut);margin:8px 0 0">Preloaded sample notice. Its text is built in, so no OCR is needed.</p>';
+  state.conf=null;analyzeAndShow(SAMPLE);
+  $('workspace').scrollIntoView();
+}
+async function handleFile(f){
+  showErr('');
+  if(!f){return}
+  if(!OK.includes(f.type)){showErr('“'+f.name+'” is not a supported image. Choose a JPG, JPEG, PNG or WEBP file.');return}
+  if(state.busy)return;
+  const url=URL.createObjectURL(f);
+  $('preview').innerHTML='<img src="'+url+'" alt="Preview of the uploaded notice">';
+  if(typeof Tesseract==='undefined'){showErr('The OCR library could not be loaded. Check your internet connection and reload the page. (The sample notice still works.)');return}
+  state.busy=true;$('results').style.display='none';
+  const p=$('prog'),bar=$('bar');p.style.display='block';bar.value=0;$('progTxt').textContent='Preparing the reader…';
+  try{
+    const res=await Tesseract.recognize(f,'eng',{logger:m=>{
+      const nice={'loading tesseract core':'Loading reader','initializing tesseract':'Starting reader','loading language traineddata':'Loading English language data','initializing api':'Starting reader','recognizing text':'Reading the notice'}[m.status]||m.status;
+      $('progTxt').textContent=nice+(typeof m.progress==='number'?' — '+Math.round(m.progress*100)+'%':'');
+      if(m.status==='recognizing text')bar.value=Math.round(m.progress*100);
+    }});
+    const t=(res.data.text||'').trim();
+    if(t.replace(/\s/g,'').length<20){throw new Error('NOREAD')}
+    state.conf=res.data.confidence;analyzeAndShow(t);
+  }catch(err){
+    if(/Worker/i.test(err.message||'')){showErr('This preview blocks the background worker that OCR needs. Download index.html and open it directly in your browser (double-click the file), then upload again. The sample notice works here.');return}
+    showErr(err.message==='NOREAD'?'No readable text was found. Try a sharper, well-lit photo taken straight on, with the whole notice in frame.':'Reading failed: '+(err.message||'unknown error')+'. Check your connection (the reader downloads language data on first use) and try again.');
+  }finally{state.busy=false;p.style.display='none'}
+}
+
+/* ---------- Understanding engine (rule-based, no invention) ---------- */
+const M='(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const dateRe=()=>new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?'+M+'\\b\\.?(?:,?\\s+(\\d{4}))?|\\b'+M+'\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4}))?|\\b(\\d{1,2})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{2,4})\\b','gi');
+const feeRe=/(?:Rs\.?|₹|INR|USD|\$|€)\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:rupees|rs\b)/gi;
+const AP='(?:a\\.?m\\.?|p\\.?m\\.?)',T='\\d{1,2}(?::\\d{2})?\\s?'+AP;
+const timeRe=new RegExp('\\b'+T+'(?:\\s?(?:to|-|–|and)\\s?'+T+')?','gi');
+const placeRe=/\b(?:\w+\s+){0,2}(?:hall|room|laborator(?:y|ies)|lab|block\s+[a-z]|building|auditorium|ground|gate|office|library|campus)\b/gi;
+const hedgeRe=/\b(tentative|tentatively|may change|subject to change|likely|expected|approximately|to be announced|tba|will be informed|will be intimated)\b/i;
+const ruleRe=/\b(must|should|shall|required|compulsory|mandatory|not (?:be )?(?:allowed|permitted)|do not|don't|please|ensure|bring|carry|submit|report|reach)\b/i;
+const docRe=/\b(bring|carry|produce|attach|submit)\b/i;
+const SIMPL=[[/\bcommence\b/gi,'begin'],[/\bconclude\b/gi,'end'],[/\bkindly\b/gi,'please'],[/\bon or before\b/gi,'by'],[/\bprior to\b/gi,'before'],[/\bpermitted\b/gi,'allowed'],[/\bshall\b/gi,'must'],[/\bexamination\b/gi,'exam'],[/\bexaminations\b/gi,'exams'],[/\bsubmitting\b/gi,'handing in'],[/\bintimated\b/gi,'told']];
+const simple=s=>SIMPL.reduce((a,[r,v])=>a.replace(r,v),s).replace(/^\w/,c=>c.toUpperCase());
+
+function sentencesOf(text){
+  const lines=text.split(/\n+/).map(l=>l.trim()).filter(Boolean),merged=[];
+  lines.forEach(l=>{const p=merged[merged.length-1];
+    if(p&&!/[.!?:]$/.test(p)&&/^[a-z0-9(]/.test(l)&&p.length>45)merged[merged.length-1]=p+' '+l;else merged.push(l)});
+  const out=[];merged.forEach(l=>l.split(/(?<=[.!?])\s+(?=[A-Z])/).forEach(s=>{s=s.trim();if(s.length>3)out.push(s)}));
+  return out;
+}
+function analyze(text,conf){
+  const S=sentencesOf(text),m={subject:null,dates:[],misc:[],rules:[],checks:[],key:[]};
+  const lowOCR=conf!==null&&conf<80;
+  const subj=S.find(s=>/^subject\s*[:\-]/i.test(s));
+  m.subject=subj?subj.replace(/^subject\s*[:\-]\s*/i,''):null;
+  S.forEach(s=>{
+    if(/^(dear|principal|yours)/i.test(s))return;
+    const hedge=hedgeRe.test(s),hits=[];
+    const digitWarn=lowOCR?'The photo was read with low confidence, and digits are easy to misread. Compare with the image.':null;
+    // dates
+    let dm,re=dateRe();
+    while((dm=re.exec(s))){
+      const val=dm[0].trim();let flag=null;
+      const hasYear=dm[2]||dm[4]||dm[7];
+      if(dm[5]&&dm[6]){const a=+dm[5],b=+dm[6];if(a<=12&&b<=12&&a!==b)flag='This numeric date could be day/month or month/day. Confirm with the school.'}
+      else if(!hasYear)flag='The year is not stated in the notice.';
+      if(!flag&&hedge)flag='The notice calls this tentative or changeable.';
+      if(!flag&&digitWarn)flag=digitWarn;
+      const ctx=s.slice(Math.max(0,dm.index-45),dm.index);
+      let label=/^date\s*:/i.test(s)?'Notice issued':/last date|on or before|deadline|due|submit|paid|pay\b/i.test(s)?'Deadline':/exam|test|practical|assessment/i.test(s)?'Exam':'Date';
+      if(label==='Exam'){if(/commenc|begin|start/i.test(ctx))label='Exam starts';else if(/conclud|end|finish/i.test(ctx))label='Exam ends'}
+      m.dates.push({label,value:val,ev:s,flag});hits.push(label);
+      if(label==='Deadline'||label.startsWith('Exam'))m.checks.push({t:label+': '+val,ev:s});
+    }
+    // fees
+    (s.match(feeRe)||[]).forEach(v=>{m.misc.push({label:'Fee',value:v.trim(),ev:s,flag:hedge?'The notice calls this tentative or changeable.':digitWarn});hits.push('fee');
+      m.checks.push({t:'Fee: '+v.trim()+(/\bpaid?\b/i.test(s)?' (payment is mentioned in the notice)':''),ev:s})});
+    // times
+    (s.match(timeRe)||[]).forEach(v=>{m.misc.push({label:'Time',value:v.trim().replace(/\s+/g,' '),ev:s,flag:hedge?'The notice calls this tentative or changeable.':digitWarn});hits.push('time')});
+    // places
+    const pl=[...new Set((s.match(placeRe)||[]).map(x=>x.replace(/^(the|a|in|at|to|of|from)\s+/i,'').trim()))];
+    if(pl.length&&!/^(dear)/i.test(s)){m.misc.push({label:'Place',value:pl.join(', '),ev:s,flag:null});hits.push('place')}
+    // rules & documents
+    if(ruleRe.test(s)&&!/^(subject|date)\s*:/i.test(s)){
+      const isDoc=docRe.test(s)&&!/not (?:be )?(?:allowed|permitted)/i.test(s);
+      m.rules.push({label:isDoc?'Bring or hand in':'Rule',value:simple(s),ev:s,flag:hedge?'The notice calls this tentative or changeable.':null});hits.push('rule');
+      if(/\b(must|required|compulsory|mandatory|bring|carry|please bring)\b/i.test(s)||isDoc)m.checks.push({t:simple(s),ev:s});
+    }
+    if(hits.length&&!/^(subject|date|circular)/i.test(s)&&!/^[A-Z .]{6,}$/.test(s))m.key.push(s);
+  });
+  // de-duplicate checklist by text
+  const seen=new Set();m.checks=m.checks.filter(c=>!seen.has(c.t)&&seen.add(c.t));
+  return m;
+}
+
+/* ---------- Rendering ---------- */
+function factHTML(f){
+  return '<li class="fact"><div class="fh"><span class="tag">'+esc(f.label)+'</span><span class="fv">'+esc(f.value)+'</span></div>'+
+  '<div class="ev"'+($('trust').checked?'':' hidden')+'><small>Source evidence</small><blockquote>“'+esc(f.ev)+'”</blockquote>'+
+  (f.flag?'<div class="flag" role="note">Check this: '+esc(f.flag)+'</div>':'<div class="okv">Found word for word in the notice</div>')+'</div>'+
+  '<button class="link" data-ev="'+esc(f.ev)+'">Find in original text</button></li>';
+}
+function list(id,arr,none){$(id).innerHTML=arr.length?arr.map(factHTML).join(''):'<li class="empty">'+none+'</li>'}
+function analyzeAndShow(text){
+  state.text=text;const m=analyze(text,state.conf);state.model=m;
+  $('about').textContent=m.subject?simple(m.subject):'No subject line was found. See the key points below.';
+  $('sum').innerHTML=m.key.length?m.key.slice(0,6).map(s=>'<li>'+esc(simple(s))+'</li>').join(''):'<li class="empty">No dates, fees, times or instructions were found in this text.</li>';
+  list('dates',m.dates,'No dates were found in this notice.');
+  list('misc',m.misc,'No fees, times or places were found in this notice.');
+  list('rules',m.rules,'No instructions were found in this notice.');
+  $('check').innerHTML=m.checks.length?m.checks.map((c,i)=>'<div class="chk"><input type="checkbox" id="c'+i+'"><div><label for="c'+i+'" class="t">'+esc(c.t)+'</label><details><summary>Source evidence</summary><div class="ev"><blockquote>“'+esc(c.ev)+'”</blockquote></div></details></div></div>').join(''):'<p class="empty">Nothing in this notice needs an action.</p>';
+  $('orig').textContent=text;
+  const w=$('ocrWarn');
+  if(state.conf!==null&&state.conf<80){w.style.display='block';w.textContent='OCR confidence is '+Math.round(state.conf)+'%. Some words may be misread, so compare details with the original image.'}else w.style.display='none';
+  const r=$('results');r.style.display='block';r.scrollIntoView();r.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-ev]');if(!b)return;
+  const o=$('orig'),words=b.dataset.ev.split(/\s+/).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  const mt=new RegExp(words.join('\\s+')).exec(state.text);
+  if(!mt){alert_('Could not locate this sentence exactly in the original text.');return}
+  const t=state.text;o.innerHTML=esc(t.slice(0,mt.index))+'<mark id="hit">'+esc(mt[0])+'</mark>'+esc(t.slice(mt.index+mt[0].length));
+  const h=$('hit');h.scrollIntoView({block:'center'});o.focus();
+});
+function alert_(m){const w=$('ocrWarn');w.style.display='block';w.textContent=m}
+
+/* ---------- Text to speech ---------- */
+const synth=window.speechSynthesis;
+function briefingText(){
+  const m=state.model;if(!m)return'';
+  const L=['Notice briefing.'];
+  if(m.subject)L.push('This notice is about: '+simple(m.subject)+'.');
+  if(m.dates.length)L.push('Important dates. '+m.dates.map(d=>d.label+': '+d.value+'.').join(' '));
+  const fees=m.misc.filter(x=>x.label==='Fee');if(fees.length)L.push('Fees. '+fees.map(x=>x.value+'.').join(' '));
+  if(m.rules.length)L.push('Instructions. '+m.rules.map(r=>r.value.replace(/\.?$/,'.')).join(' '));
+  m.dates.concat(m.misc,m.rules).filter(x=>x.flag).forEach(x=>{});
+  if(m.dates.some(d=>d.flag))L.push('Please note: some details are flagged to check with the school.');
+  return L.join(' ');
+}
+function stopTTS(){if(synth)synth.cancel()}
+if(!synth){['play','pause','resume','stop'].forEach(i=>$(i).disabled=true);$('play').title='Speech is not supported in this browser'}
+else{
+  $('play').onclick=()=>{
+    const t=briefingText();if(!t)return;synth.cancel();
+    (t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t]).forEach(c=>{const u=new SpeechSynthesisUtterance(c.trim());u.rate=+$('rate').value;u.lang='en';synth.speak(u)});
+  };
+  $('pause').onclick=()=>synth.pause();
+  $('resume').onclick=()=>synth.resume();
+  $('stop').onclick=stopTTS;
+  window.addEventListener('beforeunload',stopTTS);
+}
+</script>
+</body>
+</html>
