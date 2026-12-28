@@ -2,6 +2,8 @@
 
 School notices are often long, formal and hard to read. NoticeBridge reads a photo of one and pulls out the dates, fees, times and instructions, **with the exact sentence each one came from**.
 
+**[Try it online](https://ontaditya-code.github.io/noticebridge/)**
+
 ![The NoticeBridge home page](docs/home.png)
 
 - **Reads photos** (JPG, PNG, WEBP) on your own device. The notice is never uploaded.
@@ -12,7 +14,7 @@ School notices are often long, formal and hard to read. NoticeBridge reads a pho
 
 ## Try it
 
-Open `index.html` in a browser and choose **Try sample notice**. Reading photos needs an internet connection, because the text reader (Tesseract.js), its language data and the fonts are downloaded.
+Open the [website](https://ontaditya-code.github.io/noticebridge/), or `index.html` on your computer, and choose **Try sample notice**. Reading photos needs an internet connection, because the text reader (Tesseract.js), its language data and the fonts are downloaded.
 
 ## Why rules instead of AI?
 
